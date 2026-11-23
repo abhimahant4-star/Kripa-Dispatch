@@ -4,8 +4,9 @@
     {
       "name": "kirpa-admin",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev", "-p", "3000"],
-      "port": 3000
+      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev", "-p", "3001"],
+      "env": { "NEXT_DIST_DIR": ".next-preview" },
+      "port": 3001
     }
   ]
 }

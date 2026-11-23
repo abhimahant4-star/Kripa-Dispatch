@@ -7,6 +7,7 @@ import { ACTIVE_STATUSES, DISPATCH_STATUSES, money } from "@/lib/dispatch";
 import { Badge, fmtDate, ExpiryText } from "@/components/ui";
 import { LoadsTable } from "@/components/RecentLoads";
 import { driverName } from "@/lib/format";
+import Workspace from "@/components/Workspace";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,8 @@ function StatusBars({ title, counts, order, href }) {
 
 export default async function Dashboard() {
   const session = await getSession();
+  // Students get their trainee workspace instead of the operations dashboard.
+  if (session.role === "student") return <Workspace userId={session.sub} isAdmin={false} />;
   await connectDB();
 
   const now = new Date();

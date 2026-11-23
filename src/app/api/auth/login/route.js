@@ -6,11 +6,14 @@ import { json } from "@/lib/api";
 
 export async function POST(req) {
   const { email, password } = await req.json().catch(() => ({}));
-  if (!email || !password) return json({ error: "Email and password are required" }, 400);
+  if (!email || !password) return json({ error: "User ID / email and password are required" }, 400);
   await connectDB();
-  const user = await Models.users.findOne({ email: String(email).toLowerCase().trim() }).select("+password");
+  // Students sign in with their User ID; staff can use their email.
+  const login = String(email).trim();
+  const query = login.includes("@") ? { email: login.toLowerCase() } : { employeeId: login };
+  const user = await Models.users.findOne(query).select("+password");
   if (!user || !user.password || !(await bcrypt.compare(String(password), user.password))) {
-    return json({ error: "Invalid email or password" }, 401);
+    return json({ error: "Wrong User ID / email or password" }, 401);
   }
   if (user.status === "Inactive") return json({ error: "This account is inactive" }, 403);
 

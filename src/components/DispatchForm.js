@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2, Loader2, MapPin, Flag } from "lucide-react";
 import { api } from "@/lib/client";
 import { STATES, COUNTRIES, stateLabel } from "@/lib/resources";
-import { DISPATCH_STATUSES, FEE_TYPES, ACCESSORIAL_TYPES, STOP_TYPES, TAX_RATES, taxLabel, CURRENCY, computeTotals, money } from "@/lib/dispatch";
+import { DISPATCH_STATUSES, FEE_TYPES, ACCESSORIAL_TYPES, ACCESSORIAL_RENAMES, STOP_TYPES, STOP_METHODS, TAX_RATES, taxLabel, CURRENCY, computeTotals, money } from "@/lib/dispatch";
 import { PageHeader } from "./ui";
 import { RefSelect, useRefOptions, toDateInput } from "./fields";
 
-const emptyStop = () => ({ company: "", date: "", time: "", type: "", street: "", city: "", state: "", zip: "", country: "USA", referenceNumber: "", instructions: "", notes: "" });
+const emptyStop = () => ({ company: "", date: "", time: "", type: "", method: "", weight: "", quantity: "", street: "", city: "", state: "", zip: "", country: "USA", referenceNumber: "", instructions: "", notes: "" });
 
 const idOf = (v) => (v && typeof v === "object" ? v._id : v || "");
 
@@ -102,10 +102,24 @@ function StopEditor({ stops, setStops, kind }) {
                 ))}
               </select>
             </F>
+            <F label="Weight (lbs)">
+              <input type="number" step="any" min="0" className="input" value={s.weight ?? ""} onChange={(e) => update(i, { weight: e.target.value })} />
+            </F>
+            <F label="Quantity">
+              <input type="number" step="any" min="0" className="input" value={s.quantity ?? ""} onChange={(e) => update(i, { quantity: e.target.value })} />
+            </F>
             <F label="Type">
               <select className="input" value={s.type || ""} onChange={(e) => update(i, { type: e.target.value })}>
                 <option value="">Select Type</option>
                 {STOP_TYPES.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </F>
+            <F label={isPickup ? "Loading Method" : "Unloading Method"}>
+              <select className="input" value={s.method || ""} onChange={(e) => update(i, { method: e.target.value })}>
+                <option value="">Select Method</option>
+                {STOP_METHODS.map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
@@ -161,6 +175,7 @@ export default function DispatchForm({ id }) {
           trailer: idOf(item.trailer),
           teamDrivers: (item.teamDrivers || []).map(idOf),
           pickups: item.pickups?.length ? item.pickups.map((s) => ({ ...s, company: idOf(s.company) })) : [emptyStop()],
+          accessories: (item.accessories || []).map((a) => ({ ...a, name: ACCESSORIAL_RENAMES[a.name] || a.name })),
           deliveries: item.deliveries?.length ? item.deliveries.map((s) => ({ ...s, company: idOf(s.company) })) : [emptyStop()],
         })
       )
@@ -170,6 +185,14 @@ export default function DispatchForm({ id }) {
 
   const set = (patch) => setD((s) => ({ ...s, ...patch }));
   const totals = useMemo(() => computeTotals(d), [d]);
+
+  // Listed charges: one amount box each. Anything else is an "Other charge" row.
+  const amountOf = (name) => d.accessories.find((a) => a.name === name && !a.custom)?.amount ?? "";
+  function setAmount(name, amount) {
+    const rest = d.accessories.filter((a) => !(a.name === name && !a.custom));
+    set({ accessories: amount === "" ? rest : [...rest, { name, amount }] });
+  }
+  const customRows = d.accessories.map((a, i) => ({ a, i })).filter(({ a }) => a.custom || !ACCESSORIAL_TYPES.includes(a.name));
 
   // Picking a truck fills in its assigned driver, and vice versa.
   function chooseTruck(truckId) {
@@ -186,7 +209,13 @@ export default function DispatchForm({ id }) {
     setSaving(true);
     setError("");
     try {
-      const res = await api(id ? `/api/dispatches/${id}` : "/api/dispatches", { method: id ? "PUT" : "POST", body: d });
+      // Keep listed charges in list order, then other charges; drop empty rows.
+      const listed = ACCESSORIAL_TYPES.flatMap((n) => d.accessories.filter((a) => a.name === n && !a.custom));
+      const others = d.accessories.filter((a) => (a.custom || !ACCESSORIAL_TYPES.includes(a.name)) && a.name?.trim());
+      const accessories = [...listed, ...others]
+        .filter((a) => a.amount !== "" && a.amount != null)
+        .map(({ name, amount }) => ({ name: name.trim(), amount }));
+      const res = await api(id ? `/api/dispatches/${id}` : "/api/dispatches", { method: id ? "PUT" : "POST", body: { ...d, accessories } });
       router.push(`/dispatches/${res.item._id}`);
       router.refresh();
     } catch (err) {
@@ -379,38 +408,64 @@ export default function DispatchForm({ id }) {
             </div>
 
             <div className="mt-6">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="label mb-0">Accessorial charges</p>
-                <button type="button" className="btn-ghost py-1.5" onClick={() => set({ accessories: [...d.accessories, { name: "Detention", amount: "" }] })}>
-                  <Plus className="h-4 w-4" /> Add Charge
-                </button>
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <p className="label mb-0">Accessory fees</p>
+                <p className="text-xs text-slate-500">
+                  Fill in only the charges that apply · total {money(totals.accessoryTotal)}
+                </p>
               </div>
-              {d.accessories.length ? (
-                <div className="space-y-2">
-                  {d.accessories.map((a, i) => (
-                    <div key={i} className="grid grid-cols-[1fr_140px_40px] gap-2">
-                      <select className="input" value={a.name} onChange={(e) => set({ accessories: d.accessories.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })}>
-                        {ACCESSORIAL_TYPES.map((x) => (
-                          <option key={x}>{x}</option>
-                        ))}
-                      </select>
-                      <input
-                        type="number"
-                        step="any"
-                        className="input"
-                        placeholder="Amount $"
-                        value={a.amount ?? ""}
-                        onChange={(e) => set({ accessories: d.accessories.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)) })}
-                      />
-                      <button type="button" className="icon-btn h-auto w-10 text-red-600" onClick={() => set({ accessories: d.accessories.filter((_, j) => j !== i) })}>
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+              <div className="grid gap-x-4 gap-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                {ACCESSORIAL_TYPES.map((name) => {
+                  const v = amountOf(name);
+                  return (
+                    <div key={name} className="flex flex-col">
+                      <label className="mb-1 block flex-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500" htmlFor={`acc-${name}`}>
+                        {name}
+                      </label>
+                      <div className="relative">
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">$</span>
+                        <input
+                          id={`acc-${name}`}
+                          type="number"
+                          step="any"
+                          min="0"
+                          className={`input pl-7 ${v !== "" ? "border-royal-500 bg-white" : ""}`}
+                          placeholder="0.00"
+                          value={v}
+                          onChange={(e) => setAmount(name, e.target.value)}
+                        />
+                      </div>
                     </div>
-                  ))}
+                  );
+                })}
+              </div>
+
+              <div className="mt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Other charges</p>
+                  <button type="button" className="btn-ghost py-1.5" onClick={() => set({ accessories: [...d.accessories, { name: "", amount: "", custom: true }] })}>
+                    <Plus className="h-4 w-4" /> Add Other Charge
+                  </button>
                 </div>
-              ) : (
-                <p className="text-sm text-slate-400">No accessorials (detention, lumper, layover, TONU…).</p>
-              )}
+                {customRows.length ? (
+                  <div className="space-y-2">
+                    {customRows.map(({ a, i }) => {
+                      const setRow = (patch) => set({ accessories: d.accessories.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+                      return (
+                        <div key={i} className="grid grid-cols-[1fr_130px_40px] gap-2">
+                          <input className="input" required placeholder="Charge name, e.g. Pallet exchange" value={a.name || ""} onChange={(e) => setRow({ name: e.target.value })} />
+                          <input type="number" step="any" className="input" placeholder="Amount $" value={a.amount ?? ""} onChange={(e) => setRow({ amount: e.target.value })} />
+                          <button type="button" className="icon-btn h-auto w-10 text-red-600" onClick={() => set({ accessories: d.accessories.filter((_, j) => j !== i) })} title="Remove">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-400">Need a charge that isn't listed above? Add it here.</p>
+                )}
+              </div>
             </div>
 
             <div className="mt-6">

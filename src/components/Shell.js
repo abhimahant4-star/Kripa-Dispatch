@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Users, UserCircle2, LogOut, Menu, X, ChevronDown, DatabaseBackup } from "lucide-react";
+import { Users, UserCircle2, LogOut, Menu, X, ChevronDown, DatabaseBackup, Megaphone } from "lucide-react";
 
 // Top navigation, in the same order as the client's reference app.
 const NAV = [
@@ -19,7 +19,8 @@ const NAV = [
 
 const MENU = [
   { href: "/profile", label: "My Profile", icon: UserCircle2 },
-  { href: "/users", label: "Staff & Dispatchers", icon: Users, admin: true },
+  { href: "/users", label: "Students & Staff", icon: Users, admin: true },
+  { href: "/announcements", label: "Holidays & Announcements", icon: Megaphone, admin: true },
   { href: "/backup", label: "Data Backup", icon: DatabaseBackup, admin: true },
 ];
 

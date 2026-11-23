@@ -53,7 +53,10 @@ const StopSchema = new Schema(
     company: { type: ObjectId, ref: "Company" },
     date: Date,
     time: String,
-    type: String,
+    type: String, // package type: Pallets, Boxes…
+    method: String, // Live Load / Drop & Hook…
+    weight: Number, // lbs
+    quantity: Number,
     street: String,
     city: String,
     state: String,

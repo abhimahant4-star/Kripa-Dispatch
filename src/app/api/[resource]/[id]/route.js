@@ -1,4 +1,4 @@
-import { guard, json, errorResponse, cleanBody, syncFleet } from "@/lib/api";
+import { guard, json, errorResponse, cleanBody, syncFleet, checkUserId } from "@/lib/api";
 
 export async function GET(_req, { params }) {
   const { resource, id } = await params;
@@ -21,6 +21,10 @@ export async function PUT(req, { params }) {
     const doc = await g.meta.model.findById(id);
     if (!doc) return json({ error: "Not found" }, 404);
     const body = await cleanBody(resource, g.meta, await req.json());
+    if (resource === "users") {
+      const clash = await checkUserId(body, id);
+      if (clash) return clash;
+    }
     const prevStatus = doc.status;
     doc.set(body);
     if (resource === "dispatches" && body.status && body.status !== prevStatus) {

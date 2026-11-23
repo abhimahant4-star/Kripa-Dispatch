@@ -22,24 +22,47 @@ export const TAX_RATES = [0, 5, 13, 14, 15];
 export const taxLabel = (r) =>
   ({ 0: "No tax", 5: "GST 5%", 13: "HST 13% (ON)", 14: "HST 14% (NS)", 15: "HST 15% (NB / NL / PE)" })[r] || `${r}%`;
 
+// Every accessorial charge gets its own amount box on the dispatch form.
 export const ACCESSORIAL_TYPES = [
-  "Detention",
-  "Layover",
-  "Lumper Fee",
-  "Driver Assist (Load / Unload)",
-  "Extra Stop",
-  "TONU (Truck Order Not Used)",
-  "Tarp Fee",
-  "Redelivery",
-  "Scale Ticket",
-  "Reefer Fuel",
-  "Oversize / Overweight Permit",
   "Border Crossing / Customs",
+  "Chassis Rent",
+  "Detention",
+  "Driver Assist",
+  "Dry Run",
+  "Extra Mile Charges",
+  "Flip Charges",
+  "High Value Cargo Insurance",
+  "Late Payment Fee",
+  "Layover",
+  "Lumper",
+  "Oversize / Overweight Permit",
+  "Pallet Jack Fee",
+  "Port Congestion",
+  "Redelivery",
+  "Reefer Fuel",
+  "Scale Charges",
+  "Split Charges",
+  "Stop Off Charges",
+  "T.O.N.U",
+  "Tarp Fee",
   "Tolls",
-  "Other",
+  "Yard Rent",
 ];
 
-export const STOP_TYPES = ["Live Load / Unload", "Drop & Hook", "Preloaded Trailer", "Appointment", "FCFS (First Come, First Served)"];
+// Older names, renamed to match the list above.
+export const ACCESSORIAL_RENAMES = {
+  "Lumper Fee": "Lumper",
+  "Driver Assist (Load / Unload)": "Driver Assist",
+  "Extra Stop": "Stop Off Charges",
+  "TONU (Truck Order Not Used)": "T.O.N.U",
+  "Scale Ticket": "Scale Charges",
+};
+
+// How the freight is packed (the "Type" on each pickup / delivery).
+export const STOP_TYPES = ["Bags", "Bales", "Barrels", "Boxes", "Bundles", "Bushels", "Cartons", "Cases", "Coils", "Crates", "Drums", "Gallons", "Pallets", "Pieces", "Reels", "Rolls", "Skids", "Totes", "Truckload (TL)", "Other"];
+
+// How the truck is loaded / unloaded at the stop.
+export const STOP_METHODS = ["Live Load / Unload", "Drop & Hook", "Preloaded Trailer", "Appointment", "FCFS (First Come, First Served)"];
 
 const n = (v) => {
   const x = parseFloat(v);

@@ -8,3 +8,4 @@ uploads/*
 # Data backups (contain private data — never commit)
 backup/*
 !backup/README.md
+.next-preview

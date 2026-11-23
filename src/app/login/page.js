@@ -2,7 +2,7 @@
 
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Lock, Mail, Loader2 } from "lucide-react";
+import { Lock, User, Loader2 } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
@@ -32,10 +32,10 @@ function LoginForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <div>
-        <label className="label" htmlFor="email">Email</label>
+        <label className="label" htmlFor="email">User ID or Email</label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input id="email" type="email" required autoComplete="username" className="input pl-9" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@kirpadispatch.com" />
+          <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input id="email" type="text" required autoComplete="username" autoCapitalize="none" className="input pl-9" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="10163 or you@kirpadispatch.com" />
         </div>
       </div>
       <div>
@@ -73,8 +73,8 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <img src="/logo.jpeg" alt="Kirpa Truck Dispatch & Logistics" className="mx-auto mb-8 w-64" />
           <div className="card p-6">
-            <h2 className="text-xl font-bold text-navy-900">Admin sign in</h2>
-            <p className="mb-6 mt-1 text-sm text-slate-500">Use your staff account to continue.</p>
+            <h2 className="text-xl font-bold text-navy-900">Welcome back</h2>
+            <p className="mb-6 mt-1 text-sm text-slate-500">Students: use your User ID and password. Staff can use their email.</p>
             <Suspense>
               <LoginForm />
             </Suspense>

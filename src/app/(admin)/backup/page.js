@@ -13,9 +13,10 @@ const LABELS = {
   trailers: "Trailers",
   companies: "Companies",
   dispatches: "Dispatches (loads)",
-  users: "Staff logins",
+  users: "Students & staff logins",
   syllabus: "Syllabus topics",
   lectures: "Daily lectures",
+  announcements: "Holidays & announcements",
   uploads: "Uploaded documents",
 };
 

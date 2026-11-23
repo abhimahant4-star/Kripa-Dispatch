@@ -46,10 +46,16 @@ function StopCard({ stop, kind, n }) {
         </p>
         <p className="font-semibold text-navy-900">{stop.company?.name || "—"}</p>
         <p className="text-sm text-slate-600">{[stop.street, stop.city, stop.state, stop.zip].filter(Boolean).join(", ")}</p>
-        {(stop.type || stop.referenceNumber) && (
+        {(stop.quantity || stop.weight || stop.type || stop.method || stop.referenceNumber) && (
           <p className="mt-1 text-xs text-slate-500">
-            {stop.type}
-            {stop.referenceNumber ? ` · Ref ${stop.referenceNumber}` : ""}
+            {[
+              stop.quantity ? `${num(stop.quantity)} ${stop.type || "units"}` : stop.type,
+              stop.weight ? `${num(stop.weight)} lbs` : null,
+              stop.method,
+              stop.referenceNumber ? `Ref ${stop.referenceNumber}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         )}
         {stop.instructions && <p className="mt-1 rounded bg-slate-50 px-2 py-1 text-xs text-slate-600">{stop.instructions}</p>}

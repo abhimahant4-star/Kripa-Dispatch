@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { connectDB } from "./db";
 import { getSession } from "./auth";
-import { RESOURCES, allFields } from "./resources";
+import { RESOURCES, allFields, canWrite } from "./resources";
 import { Models, Dispatch } from "@/models"; // importing registers every model for populate()
 import { ACTIVE_STATUSES } from "./dispatch";
 
@@ -65,8 +65,7 @@ export async function guard(key, { write = false } = {}) {
   const meta = resourceMeta(key);
   if (!meta) return { error: json({ error: "Not found" }, 404) };
   if (meta.adminOnly && session.role !== "admin") return { error: json({ error: "Admins only" }, 403) };
-  if (write && key === "syllabus" && session.role !== "admin") return { error: json({ error: "Admins only" }, 403) };
-  if (write && key === "lectures" && session.role !== "admin") return { error: json({ error: "Admins only" }, 403) };
+  if (write && !canWrite(key, session.role)) return { error: json({ error: "Admins only" }, 403) };
   await connectDB();
   return { session, meta };
 }
@@ -89,6 +88,7 @@ export async function cleanBody(key, meta, body) {
   }
 
   if (key === "users") {
+    if (typeof out.employeeId === "string") out.employeeId = out.employeeId.trim() || null;
     if (out.password) out.password = await bcrypt.hash(String(out.password), 10);
     else delete out.password;
   }
@@ -109,11 +109,20 @@ export async function cleanBody(key, meta, body) {
         ...s,
         company: (typeof s.company === "object" ? s.company?._id : s.company) || null,
         date: s.date || null,
+        weight: s.weight === "" ? null : s.weight,
+        quantity: s.quantity === "" ? null : s.quantity,
       }));
     }
     for (const k of ["invoiceDate"]) if (out[k] === "") out[k] = null;
   }
   return out;
+}
+
+// User IDs are optional, but two people can't share one (students log in with it).
+export async function checkUserId(body, id) {
+  if (!body.employeeId) return null;
+  const clash = await Models.users.findOne({ employeeId: body.employeeId, ...(id ? { _id: { $ne: id } } : {}) }).select("_id").lean();
+  return clash ? json({ error: `User ID ${body.employeeId} is already used by someone else` }, 400) : null;
 }
 
 // Keep driver / truck / trailer status in step with the dispatch status.

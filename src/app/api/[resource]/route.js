@@ -1,4 +1,4 @@
-import { guard, json, errorResponse, buildQuery, cleanBody, syncFleet } from "@/lib/api";
+import { guard, json, errorResponse, buildQuery, cleanBody, syncFleet, checkUserId } from "@/lib/api";
 
 export async function GET(req, { params }) {
   const { resource } = await params;
@@ -28,6 +28,10 @@ export async function POST(req, { params }) {
   if (g.error) return g.error;
   try {
     const body = await cleanBody(resource, g.meta, await req.json());
+    if (resource === "users") {
+      const clash = await checkUserId(body);
+      if (clash) return clash;
+    }
     if (resource === "dispatches") {
       body.dispatcher = g.session.sub;
       body.checkCalls = [{ status: body.status || "Planned", note: "Dispatch created", by: g.session.name }];

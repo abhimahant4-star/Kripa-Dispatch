@@ -256,53 +256,83 @@ export const RESOURCES = {
 
   users: {
     model: "User",
-    label: "Staff & Dispatchers",
-    singular: "Staff Member",
+    label: "Students & Staff",
+    singular: "Student / Staff",
     icon: "Users",
     adminOnly: true,
-    description: "People who can log in: admins and dispatchers, with their documents.",
+    description: "Students (trainees), dispatchers and admins who can log in, with their profile and documents.",
     title: (r) => r.name,
-    searchFields: ["name", "email", "phone", "employeeId"],
+    searchFields: ["name", "email", "phone", "employeeId", "fatherName", "batch"],
     sections: [
       {
         title: "Account",
         fields: [
           { name: "name", label: "Full Name", required: true },
-          { name: "email", label: "Email (login)", type: "email", required: true, unique: true },
+          { name: "employeeId", label: "User ID", placeholder: "10163", hint: "Students can log in with this ID instead of their email" },
+          { name: "email", label: "Email", type: "email", required: true, unique: true },
           { name: "password", label: "Password", type: "password", hint: "Leave blank to keep the current password" },
-          { name: "role", label: "Role", type: "select", options: ["admin", "dispatcher"], default: "dispatcher", required: true, filter: true },
+          { name: "role", label: "Role", type: "select", options: ["student", "dispatcher", "admin"], default: "student", required: true, filter: true },
           { name: "status", label: "Status", type: "select", options: ["Active", "Inactive"], default: "Active", filter: true, badge: true },
-          { name: "employeeId", label: "Employee / Student ID" },
           { name: "phone", label: "Phone", type: "tel" },
-          { name: "joiningDate", label: "Start Date", type: "date" },
-          { name: "batch", label: "Batch" },
+          { name: "joiningDate", label: "Joining Date", type: "date" },
+          { name: "batch", label: "Batch", filter: true, type: "text" },
         ],
       },
       {
         title: "Profile",
         fields: [
+          { name: "fatherName", label: "Father Name" },
+          { name: "motherName", label: "Mother Name" },
           { name: "address", label: "Address", type: "textarea" },
-          { name: "emergencyContact", label: "Emergency Contact", type: "textarea" },
         ],
       },
       {
         title: "Documents",
         fields: [
-          { name: "resumeFile", label: "Resume / CV", type: "file" },
-          { name: "photoIdFile", label: "Photo ID (Driver's Licence / Passport)", type: "file" },
-          { name: "workPermitFile", label: "Work Authorization / Permit", type: "file" },
-          { name: "certificateFile", label: "Dispatcher Training Certificate", type: "file" },
-          { name: "contractFile", label: "Signed Agreement / NDA", type: "file" },
+          { name: "matricFile", label: "Matric PDF", type: "file" },
+          { name: "tenthFile", label: "10th PDF", type: "file" },
+          { name: "aadhaarFile", label: "Aadhaar PDF", type: "file" },
         ],
       },
     ],
     columns: [
       { key: "name", label: "Name", sub: "email" },
-      { key: "employeeId", label: "ID" },
+      { key: "employeeId", label: "User ID" },
       { key: "role", label: "Role", render: "badge" },
-      { key: "phone", label: "Phone" },
-      { key: "joiningDate", label: "Started", render: "date" },
+      { key: "batch", label: "Batch" },
+      { key: "joiningDate", label: "Joined", render: "date" },
       { key: "status", label: "Status", render: "badge" },
+    ],
+  },
+
+  announcements: {
+    model: "Announcement",
+    label: "Holidays & Announcements",
+    singular: "Announcement",
+    icon: "Megaphone",
+    description: "Holidays and notices shown to every student on their dashboard.",
+    title: (r) => r.title,
+    searchFields: ["title", "description", "batch"],
+    defaultSort: "date",
+    sections: [
+      {
+        title: "Announcement",
+        fields: [
+          { name: "title", label: "Title", required: true, placeholder: "Saturday Holiday" },
+          { name: "type", label: "Type", type: "select", options: ["Holiday", "Announcement", "Exam / Test", "Event"], default: "Holiday", required: true, filter: true, badge: true },
+          { name: "date", label: "Date", type: "date", required: true },
+          { name: "repeat", label: "Repeats", type: "select", options: ["One time", "Weekly"], default: "One time", filter: true, hint: "Weekly repeats every week on the same day as the date" },
+          { name: "batch", label: "Batch", placeholder: "Leave blank for all batches" },
+          { name: "description", label: "Details", type: "textarea" },
+        ],
+      },
+    ],
+    columns: [
+      { key: "date", label: "Date", render: "date" },
+      { key: "title", label: "Title", sub: "description" },
+      { key: "type", label: "Type", render: "badge" },
+      { key: "repeat", label: "Repeats" },
+      { key: "batch", label: "Batch" },
     ],
   },
 
@@ -393,6 +423,11 @@ export const STATUS_COLORS = {
   Invoiced: "bg-amber-100 text-amber-800",
   admin: "bg-amber-100 text-amber-800",
   dispatcher: "bg-blue-100 text-blue-800",
+  student: "bg-emerald-100 text-emerald-800",
+  Holiday: "bg-sky-100 text-sky-800",
+  Announcement: "bg-amber-100 text-amber-800",
+  "Exam / Test": "bg-red-100 text-red-700",
+  Event: "bg-indigo-100 text-indigo-800",
   Maintenance: "bg-orange-100 text-orange-800",
   "Off Duty": "bg-slate-100 text-slate-700",
   Inactive: "bg-slate-200 text-slate-600",
@@ -402,6 +437,6 @@ export const STATUS_COLORS = {
 
 // Who may create/edit/delete each resource. Everyone logged in can read.
 export function canWrite(resource, role) {
-  if (["users", "syllabus", "lectures"].includes(resource)) return role === "admin";
+  if (["users", "syllabus", "lectures", "announcements"].includes(resource)) return role === "admin";
   return true;
 }

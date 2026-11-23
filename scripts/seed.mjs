@@ -55,7 +55,7 @@ if (!withDemo) {
   process.exit(0);
 }
 
-const DEMO = ["drivers", "trucks", "trailers", "companies", "dispatches", "syllabus", "lectures", "counters"];
+const DEMO = ["drivers", "trucks", "trailers", "companies", "dispatches", "syllabus", "lectures", "announcements", "counters"];
 if (resetDemo) {
   for (const c of DEMO) await col(c).deleteMany({});
   console.log("Removed existing drivers, trucks, trailers, companies, dispatches, syllabus and lectures.");
@@ -199,12 +199,12 @@ const C = Object.values(companies.insertedIds);
 
 const stop = (ci, date, type) => {
   const [, , street, city, state, zip, country] = COMPANIES[ci];
-  return { _id: oid(), company: C[ci], street, city, state, zip, country, date, type, time: "08:00 - 14:00", referenceNumber: `PU${48000 + ci * 17}`, completed: false };
+  return { _id: oid(), company: C[ci], street, city, state, zip, country, date, method: type, type: "Pallets", quantity: 24, time: "08:00 - 14:00", referenceNumber: `PU${48000 + ci * 17}`, completed: false };
 };
 
 // ---- Dispatches ----
 const loads = [
-  { trip: "Dallas, TX → Atlanta, GA — frozen food", cust: 2, drv: 1, trk: 0, trl: 1, pu: 2, del: 5, mi: 780, fee: "Flat Rate", rate: 2650, fsc: 0, tax: 0, status: "In Transit", d: -2, acc: [{ name: "Lumper Fee", amount: 150 }], loc: "I-20 near Birmingham, AL", goods: "Frozen food (−10°F)", wt: 42000 },
+  { trip: "Dallas, TX → Atlanta, GA — frozen food", cust: 2, drv: 1, trk: 0, trl: 1, pu: 2, del: 5, mi: 780, fee: "Flat Rate", rate: 2650, fsc: 0, tax: 0, status: "In Transit", d: -2, acc: [{ name: "Lumper", amount: 150 }], loc: "I-20 near Birmingham, AL", goods: "Frozen food (−10°F)", wt: 42000 },
   { trip: "Fresno, CA → Brampton, ON — fresh produce", cust: 1, drv: 0, trk: 3, trl: 4, pu: 3, del: 6, mi: 2620, fee: "Per Mile", rate: 3.1, fsc: 0.4, tax: 0, status: "Dispatched", d: 0, acc: [{ name: "Border Crossing / Customs", amount: 125 }], loc: "Fresno, CA — at shipper", goods: "Fresh produce (34°F)", wt: 40000, border: "PARS 8130 2245 9917" },
   { trip: "Columbus, OH → Calgary, AB — steel beams", cust: 0, drv: 4, trk: 2, trl: 2, pu: 4, del: 7, mi: 1880, fee: "Flat Rate", rate: 6200, fsc: 0, tax: 0, status: "Delivered", d: -9, acc: [{ name: "Tarp Fee", amount: 150 }], loc: "Calgary, AB — delivered", goods: "Steel beams", wt: 44000, border: "PAPS 6631 0042 1187" },
   { trip: "Columbus, OH → Atlanta, GA — fabricated steel", cust: 0, drv: 3, trk: 1, trl: 3, pu: 4, del: 5, mi: 570, fee: "Per Mile", rate: 2.75, fsc: 0, tax: 0, status: "Invoiced", d: -20, acc: [{ name: "Detention", amount: 100 }], loc: "Atlanta, GA", goods: "Fabricated steel", wt: 38000 },
@@ -300,6 +300,13 @@ await col("syllabus").insertMany(
 await col("lectures").insertMany([
   { title: "How to find and book loads on DAT", date: day(-1), batch: "Batch 1", description: "Searching lanes, calling brokers and negotiating the rate per mile.", ...stamp },
   { title: "Reading a rate confirmation", date: day(0), batch: "Batch 1", description: "Pickup/delivery numbers, detention terms and what to check before you sign.", ...stamp },
+]);
+
+// Next Saturday, repeating weekly
+const sat = day((6 - new Date().getUTCDay() + 7) % 7);
+await col("announcements").insertMany([
+  { title: "Saturday Holiday", type: "Holiday", date: sat, repeat: "Weekly", description: "Weekly holiday", ...stamp },
+  { title: "Mock dispatch test", type: "Exam / Test", date: day(5), repeat: "One time", description: "Book a load end to end: rate con, dispatch and invoice.", ...stamp },
 ]);
 
 console.log("Demo data added: 5 drivers, 5 trucks, 5 trailers, 9 companies, 8 dispatches, syllabus and lectures.");

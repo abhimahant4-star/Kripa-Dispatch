@@ -6,7 +6,7 @@ trailers, companies, dispatches (loads), invoices, and training material.
 ## Features
 
 - **Top navigation bar** — Dashboard, Driver, Truck, Trailer, Company, Dispatch, Syllabus, Daily Lectures;
-  profile menu with My Profile, Staff & Dispatchers and Data Backup (admins).
+  profile menu with My Profile, Students & Staff, Holidays & Announcements and Data Backup (admins).
 - **Dashboard** — active loads, monthly revenue, unpaid invoices, driver/truck availability,
   6-month revenue chart, live tracking of loads on the road, compliance alerts
   (CDL, DOT medical card, registration/IRP, annual DOT inspection, insurance, IFTA, HVUT expiring within 30 days).
@@ -26,8 +26,10 @@ trailers, companies, dispatches (loads), invoices, and training material.
   IFTA, HVUT (2290) and documents.
 - **Companies** — brokers, shippers, receivers, customers, factoring companies with MC / DOT, tax ID and terms.
 - **Syllabus & Daily Lectures** — topics with PDFs and lecture links per batch.
-- **Staff & Dispatchers** (admin only) — logins with roles (`admin`, `dispatcher`), profile and
-  documents (resume, photo ID, work authorization, training certificate, agreement).
+- **Students & Staff** (admin only) — logins with roles (`student`, `dispatcher`, `admin`), User ID, father/mother
+  name, address, joining date, batch and documents (Matric, 10th, Aadhaar). Students sign in with their User ID.
+- **Trainee workspace** — students land on a dashboard with their profile, documents, "Update Profile Details",
+  training modules (Syllabus, Daily Lectures) and Holidays & Announcements (one-time or weekly).
 - **Document uploads** — PDF, images and Word files up to 15 MB, stored inside MongoDB (works on Vercel),
   only visible to logged-in users.
 - **Backups** — `npm run backup` writes everything to `backup/<date-time>/`; admins can also download a
